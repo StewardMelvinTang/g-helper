@@ -24,6 +24,7 @@ internal sealed class MonitoringDisplay : Component
     private readonly int diskIconWidth;
     private readonly int diskUsageWidth;
     private readonly int tileGap;
+    private readonly Padding tilePadding;
     private bool active, usagePending, disksPending;
     private string? gpuName;
     private (long usedMb, long totalMb)? visibleVram;
@@ -36,17 +37,18 @@ internal sealed class MonitoringDisplay : Component
     {
         this.toolTip = toolTip;
         int Scale(int value) => owner.LogicalToDeviceUnits(value);
-        diskRowHeight = Scale(40);
-        diskIconWidth = Scale(22);
+        diskRowHeight = Scale(44);
+        diskIconWidth = Scale(20);
         diskUsageWidth = Scale(31);
-        tileGap = Scale(3);
+        tileGap = Scale(4);
+        tilePadding = new Padding(Scale(4), Scale(2), Scale(4), Scale(2));
         boldFont = new Font(owner.Font, FontStyle.Bold);
         using var icon = SystemIcons.GetStockIcon(StockIconId.DriveFixed, StockIconOptions.SmallIcon);
         diskIcon = icon.ToBitmap();
 
         DiskSection = new Panel
         {
-            Dock = DockStyle.Top, Padding = new Padding(Scale(10), Scale(7), Scale(10), 0),
+            Dock = DockStyle.Top, Padding = new Padding(Scale(10), Scale(8), Scale(10), Scale(4)),
             AccessibleName = Strings.MonitoringDisks
         };
         var scroll = new Panel { Dock = DockStyle.Fill, AutoScroll = true };
@@ -62,14 +64,13 @@ internal sealed class MonitoringDisplay : Component
 
         UsageSection = new TableLayoutPanel
         {
-            Dock = DockStyle.Top, Height = Scale(38), ColumnCount = 3, RowCount = 2,
-            Padding = new Padding(Scale(10), Scale(4), Scale(10), 0)
+            Dock = DockStyle.Top, Height = Scale(48), ColumnCount = 3, RowCount = 1,
+            Padding = new Padding(Scale(10), Scale(5), Scale(10), Scale(5))
         };
         UsageSection.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 29));
         UsageSection.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 29));
         UsageSection.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 42));
-        UsageSection.RowStyles.Add(new RowStyle(SizeType.Percent, 43));
-        UsageSection.RowStyles.Add(new RowStyle(SizeType.Percent, 57));
+        UsageSection.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
         AddUsageReading(0, Strings.MonitoringCpu, cpuUsage);
         AddUsageReading(1, Strings.MonitoringGpu, gpuUsage);
         AddUsageReading(2, "VRAM", vramUsage);
@@ -81,10 +82,18 @@ internal sealed class MonitoringDisplay : Component
 
     private void AddUsageReading(int column, string name, Label label)
     {
-        UsageSection.Controls.Add(new Label
+        var tile = new TableLayoutPanel
+        {
+            Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 2,
+            Margin = new Padding(tileGap, 0, tileGap, 0), Padding = tilePadding
+        };
+        tile.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+        tile.RowStyles.Add(new RowStyle(SizeType.Percent, 43));
+        tile.RowStyles.Add(new RowStyle(SizeType.Percent, 57));
+        tile.Controls.Add(new Label
         {
             Text = name, Dock = DockStyle.Fill, TextAlign = ContentAlignment.MiddleCenter, Margin = Padding.Empty
-        }, column, 0);
+        }, 0, 0);
         label.Text = Strings.MonitoringUnavailable;
         label.AccessibleDescription = name;
         label.Dock = DockStyle.Fill;
@@ -92,12 +101,13 @@ internal sealed class MonitoringDisplay : Component
         label.TextAlign = ContentAlignment.MiddleCenter;
         label.Margin = Padding.Empty;
         label.Font = boldFont;
-        UsageSection.Controls.Add(label, column, 1);
+        tile.Controls.Add(label, 0, 1);
+        UsageSection.Controls.Add(tile, column, 0);
     }
 
     public void ApplyTheme()
     {
-        UsageSection.BackColor = RForm.buttonSecond;
+        foreach (Control tile in UsageSection.Controls) tile.BackColor = RForm.buttonSecond;
         foreach (var disk in diskTiles) disk.BackColor = RForm.buttonSecond;
     }
 
@@ -255,6 +265,7 @@ internal sealed class MonitoringDisplay : Component
             Dock = DockStyle.Fill;
             BackColor = RForm.buttonSecond;
             Margin = new Padding(owner.tileGap, 0, owner.tileGap, owner.tileGap);
+            Padding = owner.tilePadding;
             ColumnCount = 3;
             RowCount = 2;
             ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, owner.diskIconWidth));
@@ -280,7 +291,6 @@ internal sealed class MonitoringDisplay : Component
             }
             name.Font = owner.boldFont;
             usage.Font = owner.boldFont;
-            usage.Padding = new Padding(0, 0, owner.tileGap, 0);
             usage.TextAlign = ContentAlignment.MiddleRight;
             toolTip.SetToolTip(usage, Strings.MonitoringDiskUsage);
             Controls.Add(name, 1, 0);
