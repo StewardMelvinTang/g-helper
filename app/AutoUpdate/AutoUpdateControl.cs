@@ -12,7 +12,8 @@ namespace GHelper.AutoUpdate
 
         SettingsForm settings;
 
-        public string versionUrl = "https://github.com/seerge/g-helper/releases";
+        private const string ReleaseRepository = "StewardMelvinTang/g-helper";
+        public string versionUrl = $"https://github.com/{ReleaseRepository}/releases";
         public bool update = false;
 
         static long lastUpdate;
@@ -74,7 +75,10 @@ namespace GHelper.AutoUpdate
                 using (var httpClient = new HttpClient())
                 {
                     httpClient.DefaultRequestHeaders.Add("User-Agent", "G-Helper App");
-                    var json = await httpClient.GetStringAsync("https://api.github.com/repos/seerge/g-helper/releases/latest");
+                    using var response = await httpClient.GetAsync($"https://api.github.com/repos/{ReleaseRepository}/releases/latest");
+                    if (response.StatusCode == System.Net.HttpStatusCode.NotFound) return;
+                    response.EnsureSuccessStatusCode();
+                    var json = await response.Content.ReadAsStringAsync();
                     var config = JsonSerializer.Deserialize<JsonElement>(json);
                     var tag = config.GetProperty("tag_name").ToString().Replace("v", "");
                     var assets = config.GetProperty("assets");

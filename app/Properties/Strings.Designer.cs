@@ -3067,5 +3067,130 @@ namespace GHelper.Properties {
                 return ResourceManager.GetString("Background", resourceCulture);
             }
         }
+        /// <summary>
+        ///   Looks up a localized string similar to Monitoring.
+        /// </summary>
+        internal static string Monitoring {
+            get {
+                return ResourceManager.GetString("Monitoring", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Active time {0}.
+        /// </summary>
+        internal static string MonitoringActiveTime {
+            get {
+                return ResourceManager.GetString("MonitoringActiveTime", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to {0} free of {1}.
+        /// </summary>
+        internal static string MonitoringCapacity {
+            get {
+                return ResourceManager.GetString("MonitoringCapacity", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Capacity unavailable.
+        /// </summary>
+        internal static string MonitoringCapacityUnavailable {
+            get {
+                return ResourceManager.GetString("MonitoringCapacityUnavailable", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to CPU usage.
+        /// </summary>
+        internal static string MonitoringCpu {
+            get {
+                return ResourceManager.GetString("MonitoringCpu", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Disk {0}.
+        /// </summary>
+        internal static string MonitoringDiskNumber {
+            get {
+                return ResourceManager.GetString("MonitoringDiskNumber", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Disks.
+        /// </summary>
+        internal static string MonitoringDisks {
+            get {
+                return ResourceManager.GetString("MonitoringDisks", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Free space.
+        /// </summary>
+        internal static string MonitoringFreeSpace {
+            get {
+                return ResourceManager.GetString("MonitoringFreeSpace", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to GPU usage.
+        /// </summary>
+        internal static string MonitoringGpu {
+            get {
+                return ResourceManager.GetString("MonitoringGpu", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Reading disks….
+        /// </summary>
+        internal static string MonitoringLoadingDisks {
+            get {
+                return ResourceManager.GetString("MonitoringLoadingDisks", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to {0:0.##} / {1:0.##} GiB.
+        /// </summary>
+        internal static string MonitoringMemory {
+            get {
+                return ResourceManager.GetString("MonitoringMemory", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to No local disks found..
+        /// </summary>
+        internal static string MonitoringNoDisks {
+            get {
+                return ResourceManager.GetString("MonitoringNoDisks", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Temperature {0}.
+        /// </summary>
+        internal static string MonitoringTemperature {
+            get {
+                return ResourceManager.GetString("MonitoringTemperature", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to N/A.
+        /// </summary>
+        internal static string MonitoringUnavailable {
+            get {
+                return ResourceManager.GetString("MonitoringUnavailable", resourceCulture);
+            }
+        }
     }
 }

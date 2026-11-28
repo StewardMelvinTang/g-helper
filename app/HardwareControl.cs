@@ -713,31 +713,33 @@ public static class HardwareControl
     [return: MarshalAs(UnmanagedType.Bool)]
     private static extern bool GetSystemTimes(out long lpIdleTime, out long lpKernelTime, out long lpUserTime);
 
-    private static long _cpuLastIdle, _cpuLastKernel, _cpuLastUser, _cpuLastTick;
-    private static bool _cpuUsageBaseline;
+    private static readonly CpuUsageSampler overlayCpuUsage = new();
 
-    public static int? GetCPUUsage()
+    public static int? GetCPUUsage() => overlayCpuUsage.Read();
+
+    internal sealed class CpuUsageSampler
     {
-        if (!GetSystemTimes(out long idle, out long kernel, out long user)) return null;
+        private long lastIdle, lastKernel, lastUser, lastTick;
+        private bool hasBaseline;
 
-        long now = Environment.TickCount64;
-
-        // First read, or resumed after a long pause (mode switch, overlay restart) —
-        // capture baseline and skip this tick so the next delta covers a clean ~1 s window.
-        if (!_cpuUsageBaseline || now - _cpuLastTick > 2000)
+        public int? Read()
         {
-            _cpuLastIdle = idle; _cpuLastKernel = kernel; _cpuLastUser = user; _cpuLastTick = now;
-            _cpuUsageBaseline = true;
-            return null;
+            if (!GetSystemTimes(out long idle, out long kernel, out long user)) return null;
+            long now = Environment.TickCount64;
+            bool canCompare = hasBaseline && now - lastTick <= 2000;
+            long deltaIdle = idle - lastIdle;
+            long deltaTotal = (kernel - lastKernel) + (user - lastUser); // kernel includes idle
+
+            lastIdle = idle;
+            lastKernel = kernel;
+            lastUser = user;
+            lastTick = now;
+            hasBaseline = true;
+
+            if (!canCompare) return null;
+            if (deltaTotal <= 0) return 0;
+            return Math.Clamp((int)Math.Round((1.0 - (double)deltaIdle / deltaTotal) * 100), 0, 100);
         }
-
-        long deltaIdle = idle - _cpuLastIdle;
-        long deltaTotal = (kernel - _cpuLastKernel) + (user - _cpuLastUser); // kernel includes idle
-
-        _cpuLastIdle = idle; _cpuLastKernel = kernel; _cpuLastUser = user; _cpuLastTick = now;
-
-        if (deltaTotal <= 0) return 0;
-        return Math.Clamp((int)Math.Round((1.0 - (double)deltaIdle / deltaTotal) * 100), 0, 100);
     }
 
     private static PerformanceCounter? _cpuPerfCounter;
@@ -1055,6 +1057,13 @@ public static class HardwareControl
 
     public static void DisposeGpuControl()
     {
+        lock (gpuControlLock) DisposeGpuControlCore();
+    }
+
+    private static readonly object gpuControlLock = new();
+
+    private static void DisposeGpuControlCore()
+    {
         bool wasNvidia = GpuControl is NvidiaGpuControl;
         GpuControl?.Dispose();
         GpuControl = null;
@@ -1099,10 +1108,15 @@ public static class HardwareControl
 
     public static void RecreateGpuControl()
     {
+        lock (gpuControlLock) RecreateGpuControlCore();
+    }
+
+    private static void RecreateGpuControlCore()
+    {
         if (AppConfig.NoGpu()) return;
         try
         {
-            DisposeGpuControl();
+            DisposeGpuControlCore();
 
             IGpuControl _gpuControl = new NvidiaGpuControl();
 
@@ -1136,6 +1150,41 @@ public static class HardwareControl
         }
     }
 
+
+    internal static (string? Name, int? Usage, (long usedMb, long totalMb)? Vram) ReadMonitoringGpu()
+    {
+        lock (gpuControlLock)
+        {
+            string? name = null;
+            int? usage = null;
+            (long usedMb, long totalMb)? memory = null;
+            if (GpuControl is { IsValid: true } gpu)
+            {
+                try { name = gpu.FullName; } catch { }
+                try { usage = gpu.GetGpuUse(); } catch { }
+                try { memory = gpu.GetVramInfo(); } catch { }
+                if (usage is not null || memory is not null || gpu is AmdGpuControl)
+                    return (name, usage, memory);
+            }
+
+            if (isAMDiGPU)
+            {
+                try
+                {
+                    var apu = AmdApu();
+                    if (!apu.IsValid && apu.IntegratedName is { } integratedName)
+                    {
+                        name = integratedName;
+                        try { usage = apu.GetiGpuSensors().use; } catch { }
+                        try { memory = apu.GetVramInfo(); } catch { }
+                    }
+                }
+                catch { }
+            }
+
+            return (name, usage, memory);
+        }
+    }
 
     public static void KillGPUApps()
     {

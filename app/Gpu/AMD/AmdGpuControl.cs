@@ -18,6 +18,7 @@ public class AmdGpuControl : IGpuControl
     public bool IsNvidia => false;
 
     public string FullName => _internalDiscreteAdapter!.AdapterName;
+    internal string? IntegratedName => _iGPU?.AdapterName;
 
     private ADLAdapterInfo? FindByType(ADLAsicFamilyType type = ADLAsicFamilyType.Discrete)
     {
