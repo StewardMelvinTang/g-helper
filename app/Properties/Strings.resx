@@ -1127,14 +1127,8 @@ from heating up the sleeping laptop and draining the battery.</value>
   <data name="Background" xml:space="preserve">
     <value>Back</value>
   </data>
-  <data name="Monitoring" xml:space="preserve">
-    <value>Monitoring</value>
-  </data>
-  <data name="MonitoringActiveTime" xml:space="preserve">
-    <value>Active time {0}</value>
-  </data>
-  <data name="MonitoringCapacity" xml:space="preserve">
-    <value>{0} free of {1}</value>
+  <data name="MonitoringDiskUsage" xml:space="preserve">
+    <value>Disk usage</value>
   </data>
   <data name="MonitoringCapacityUnavailable" xml:space="preserve">
     <value>Capacity unavailable</value>
@@ -1148,8 +1142,8 @@ from heating up the sleeping laptop and draining the battery.</value>
   <data name="MonitoringDisks" xml:space="preserve">
     <value>Disks</value>
   </data>
-  <data name="MonitoringFreeSpace" xml:space="preserve">
-    <value>Free space</value>
+  <data name="MonitoringDiskFree" xml:space="preserve">
+    <value>{0} free</value>
   </data>
   <data name="MonitoringGpu" xml:space="preserve">
     <value>GPU usage</value>
@@ -1158,13 +1152,10 @@ from heating up the sleeping laptop and draining the battery.</value>
     <value>Reading disks…</value>
   </data>
   <data name="MonitoringMemory" xml:space="preserve">
-    <value>{0:0.##} / {1:0.##} GiB</value>
+    <value>{0:0.#}/{1:0.#} GiB</value>
   </data>
   <data name="MonitoringNoDisks" xml:space="preserve">
     <value>No local disks found.</value>
-  </data>
-  <data name="MonitoringTemperature" xml:space="preserve">
-    <value>Temperature {0}</value>
   </data>
   <data name="MonitoringUnavailable" xml:space="preserve">
     <value>N/A</value>

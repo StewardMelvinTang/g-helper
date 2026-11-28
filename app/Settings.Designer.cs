@@ -52,7 +52,6 @@ namespace GHelper
             buttonDonate = new RBadgeButton();
             buttonQuit = new RButton();
             buttonUpdates = new RButton();
-            buttonMonitoring = new RButton();
             checkStartup = new CheckBox();
             panelPerformance = new Panel();
             tablePerf = new TableLayoutPanel();
@@ -429,15 +428,12 @@ namespace GHelper
             tableButtons.Controls.Add(buttonDonate, 0, 0);
             tableButtons.Controls.Add(buttonQuit, 2, 0);
             tableButtons.Controls.Add(buttonUpdates, 1, 0);
-            tableButtons.Controls.Add(buttonMonitoring, 0, 1);
-            tableButtons.SetColumnSpan(buttonMonitoring, 3);
             tableButtons.Dock = DockStyle.Top;
             tableButtons.Location = new Point(20, 10);
             tableButtons.Margin = new Padding(8, 4, 8, 4);
             tableButtons.Name = "tableButtons";
-            tableButtons.RowCount = 2;
-            tableButtons.RowStyles.Add(new RowStyle(SizeType.AutoSize));
-            tableButtons.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+            tableButtons.RowCount = 1;
+            tableButtons.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
             tableButtons.Size = new Size(787, 58);
             tableButtons.TabIndex = 25;
             // 
@@ -501,17 +497,6 @@ namespace GHelper
             buttonUpdates.Text = "&Updates";
             buttonUpdates.TextImageRelation = TextImageRelation.ImageBeforeText;
             buttonUpdates.UseVisualStyleBackColor = false;
-            //
-            // buttonMonitoring
-            //
-            buttonMonitoring.Dock = DockStyle.Top;
-            buttonMonitoring.FlatStyle = FlatStyle.Flat;
-            buttonMonitoring.Margin = new Padding(4, 5, 4, 5);
-            buttonMonitoring.Name = "buttonMonitoring";
-            buttonMonitoring.Secondary = true;
-            buttonMonitoring.Size = new Size(779, 48);
-            buttonMonitoring.TabIndex = 4;
-            buttonMonitoring.UseVisualStyleBackColor = false;
             // 
             // checkStartup
             // 
@@ -2240,7 +2225,6 @@ namespace GHelper
         private RButton buttonPeripheral1;
         private RButton buttonKeyboard;
         private RButton buttonUpdates;
-        private RButton buttonMonitoring;
         private Label labelCharge;
         private RButton buttonFnLock;
         private RButton buttonOverlay;

@@ -49,7 +49,7 @@ namespace GHelper
         public Updates? updatesForm;
         public Handheld? handheldForm;
         public OverlayConfig? overlayForm;
-        private MonitoringForm? monitoringForm;
+        private readonly MonitoringDisplay monitoring;
 
         static long lastRefresh;
         static long lastBatteryRefresh;
@@ -68,6 +68,13 @@ namespace GHelper
 
             InitializeComponent();
             InitTheme(true);
+            monitoring = new MonitoringDisplay(this, toolTip);
+            components.Add(monitoring);
+            SuspendLayout();
+            Controls.Add(monitoring.UsageSection);
+            Controls.SetChildIndex(monitoring.UsageSection, Controls.GetChildIndex(panelGPU));
+            Controls.Add(monitoring.DiskSection);
+            ResumeLayout();
 
             gpuControl = new GPUModeControl(this);
             updateControl = new AutoUpdateControl(this);
@@ -104,8 +111,6 @@ namespace GHelper
             buttonMatrix.Text = "Matrix";
             buttonQuit.Text = Properties.Strings.Quit;
             buttonUpdates.Text = Properties.Strings.Updates;
-            buttonMonitoring.Text = Properties.Strings.Monitoring;
-            buttonMonitoring.Click += OpenMonitoring;
             buttonDonate.Text = Properties.Strings.Donate;
 
             buttonController.Text = Properties.Strings.Controller;
@@ -718,6 +723,7 @@ namespace GHelper
         private void SettingsForm_VisibleChanged(object? sender, EventArgs e)
         {
             sensorTimer.Enabled = this.Visible || sensorsAlways;
+            monitoring.SetVisible(Visible);
             if (this.Visible)
             {
                 Task.Run((Action)RefreshPeripheralsBattery);
@@ -948,10 +954,6 @@ namespace GHelper
             menuOverlayGameOnly.Enabled = AppConfig.IsOverlay();
             contextMenuStrip.Items.Add(menuOverlayGameOnly);
 
-            var menuMonitoring = new ToolStripMenuItem(Properties.Strings.Monitoring) { Margin = padding };
-            menuMonitoring.Click += OpenMonitoring;
-            contextMenuStrip.Items.Add(menuMonitoring);
-
             var quit = new ToolStripMenuItem(Properties.Strings.Quit);
             quit.Click += ButtonQuit_Click;
             quit.Margin = padding;
@@ -976,22 +978,7 @@ namespace GHelper
             }
 
             donateControl?.ApplyTheme();
-        }
-
-        private void OpenMonitoring(object? sender, EventArgs e)
-        {
-            if (monitoringForm is null || monitoringForm.IsDisposed)
-            {
-                monitoringForm = new MonitoringForm { ShowInTaskbar = !Visible };
-                if (Visible) monitoringForm.Show(this);
-                else monitoringForm.Show();
-            }
-            else
-            {
-                if (monitoringForm.WindowState == FormWindowState.Minimized)
-                    monitoringForm.WindowState = FormWindowState.Normal;
-                monitoringForm.Activate();
-            }
+            monitoring.ApplyTheme();
         }
 
         private void ButtonXGM_Click(object? sender, EventArgs e)
@@ -1612,7 +1599,6 @@ namespace GHelper
             if (slashForm != null && slashForm.Text != "") slashForm.Close();
             if (handheldForm != null && handheldForm.Text != "") handheldForm.Close();
             if (overlayForm != null && overlayForm.Text != "") overlayForm.Close();
-            if (monitoringForm is { IsDisposed: false }) monitoringForm.Close();
             if (mouseSettings != null && mouseSettings.Text != "") mouseSettings.Close();
             if (keyboardSettings != null && keyboardSettings.Text != "") keyboardSettings.Close();
             if (headsetSettings != null && headsetSettings.Text != "") headsetSettings.Close();
@@ -1653,7 +1639,6 @@ namespace GHelper
                    (slashForm != null && slashForm.ContainsFocus) ||
                    (handheldForm != null && handheldForm.ContainsFocus) ||
                    (overlayForm != null && overlayForm.ContainsFocus) ||
-                   (monitoringForm != null && monitoringForm.ContainsFocus) ||
                    this.ContainsFocus ||
                    (lostFocusCheck && Math.Abs(DateTimeOffset.Now.ToUnixTimeMilliseconds() - lastLostFocus) < 300);
         }

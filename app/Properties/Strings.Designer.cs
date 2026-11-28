@@ -3067,32 +3067,16 @@ namespace GHelper.Properties {
                 return ResourceManager.GetString("Background", resourceCulture);
             }
         }
+
         /// <summary>
-        ///   Looks up a localized string similar to Monitoring.
+        ///   Looks up a localized string similar to Disk usage.
         /// </summary>
-        internal static string Monitoring {
+        internal static string MonitoringDiskUsage {
             get {
-                return ResourceManager.GetString("Monitoring", resourceCulture);
+                return ResourceManager.GetString("MonitoringDiskUsage", resourceCulture);
             }
         }
 
-        /// <summary>
-        ///   Looks up a localized string similar to Active time {0}.
-        /// </summary>
-        internal static string MonitoringActiveTime {
-            get {
-                return ResourceManager.GetString("MonitoringActiveTime", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to {0} free of {1}.
-        /// </summary>
-        internal static string MonitoringCapacity {
-            get {
-                return ResourceManager.GetString("MonitoringCapacity", resourceCulture);
-            }
-        }
 
         /// <summary>
         ///   Looks up a localized string similar to Capacity unavailable.
@@ -3131,11 +3115,11 @@ namespace GHelper.Properties {
         }
 
         /// <summary>
-        ///   Looks up a localized string similar to Free space.
+        ///   Looks up a localized string similar to {0} free.
         /// </summary>
-        internal static string MonitoringFreeSpace {
+        internal static string MonitoringDiskFree {
             get {
-                return ResourceManager.GetString("MonitoringFreeSpace", resourceCulture);
+                return ResourceManager.GetString("MonitoringDiskFree", resourceCulture);
             }
         }
 
@@ -3158,7 +3142,7 @@ namespace GHelper.Properties {
         }
 
         /// <summary>
-        ///   Looks up a localized string similar to {0:0.##} / {1:0.##} GiB.
+        ///   Looks up a localized string similar to {0:0.#}/{1:0.#} GiB.
         /// </summary>
         internal static string MonitoringMemory {
             get {
@@ -3175,14 +3159,6 @@ namespace GHelper.Properties {
             }
         }
 
-        /// <summary>
-        ///   Looks up a localized string similar to Temperature {0}.
-        /// </summary>
-        internal static string MonitoringTemperature {
-            get {
-                return ResourceManager.GetString("MonitoringTemperature", resourceCulture);
-            }
-        }
 
         /// <summary>
         ///   Looks up a localized string similar to N/A.
